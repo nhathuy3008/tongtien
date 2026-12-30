@@ -1,14 +1,21 @@
-
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
 
-dotenv.config();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Đọc file .env nằm cùng thư mục với server.js
+dotenv.config({ path: path.join(__dirname, ".env") });
 
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
 const API_KEY = process.env.CARSOFT_API_KEY;
 const UPSTREAM_BASE = "http://local.otobathanh.vn/api";
+
+// Thư mục giao diện React sau khi chạy "npm run build"
+const DIST_DIR = path.join(__dirname, "../dist");
 
 const allowedOrigins = [
   "http://localhost:5173",
@@ -30,6 +37,9 @@ const corsOptions = {
   optionsSuccessStatus: 204
 };
 
+// Phục vụ giao diện (phải đặt trước CORS)
+app.use(express.static(DIST_DIR));
+
 app.use(cors(corsOptions));
 app.use(express.json());
 
@@ -37,7 +47,7 @@ app.get("/api/health", (_req, res) => {
   res.json({ success: true });
 });
 
-app.get("/api/xe/:bienSo/phieu-kho", async (req, res) => {
+async function lookupPhieuKho(req, res) {
   try {
     if (!API_KEY) {
       return res.status(500).json({
@@ -100,8 +110,14 @@ app.get("/api/xe/:bienSo/phieu-kho", async (req, res) => {
           : "Không kết nối được API phiếu kho."
     });
   }
-});
+}
 
-app.listen(PORT, () => {
-  console.log(`Server chạy tại port ${PORT}`);
+// Nhận cả đường dẫn cũ và đường dẫn React đang gọi
+app.get(
+  ["/api/xe/:bienSo/phieu-kho", "/phieu-kho-api/xe/:bienSo/phieu-kho"],
+  lookupPhieuKho
+);
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server chạy tại http://localhost:${PORT}`);
 });

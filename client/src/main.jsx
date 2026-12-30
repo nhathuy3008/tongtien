@@ -144,8 +144,7 @@ function App() {
     setSearched(p);
 
     try {
-      const r = await fetch(
-        `/api/xe/${encodeURIComponent(p)}/phieu-kho`,
+      const r = await fetch(`https://tongtien-3.onrender.com/api/xe/${encodeURIComponent(p)}/phieu-kho`,
         { headers: { Accept: "application/json" } }
       );
 

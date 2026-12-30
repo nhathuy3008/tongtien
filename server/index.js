@@ -6,7 +6,7 @@ const app = express();
 const PORT = Number(process.env.PORT || 3001);
 const API_KEY = process.env.CARSOFT_API_KEY;
 const UPSTREAM_BASE = "http://local.otobathanh.vn/api";
-app.use(cors({ origin: ["http://localhost:5173", "http://127.0.0.1:5173"] }));
+app.use(cors({ origin: ["http://localhost:5173", "http://127.0.0.1:5173","https://tongtien.vercel.app/"] }));
 app.use(express.json());
 app.get("/api/health", (_req,res) => res.json({success:true}));
 app.get("/api/xe/:bienSo/phieu-kho", async (req,res) => {
